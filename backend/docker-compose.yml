@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # DataSpark API
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://dataspark:dataspark@db:5432/dataspark
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - ENVIRONMENT=development
+      - DEBUG=true
+    volumes:
+      - ./uploads:/app/uploads
+      - ./app:/app/app  # Hot reload for development
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  # PostgreSQL Database (for production-like setup)
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=dataspark
+      - POSTGRES_PASSWORD=dataspark
+      - POSTGRES_DB=dataspark
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  # Redis (for future Celery integration)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
