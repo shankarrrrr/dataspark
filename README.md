@@ -354,5 +354,3 @@ git clone <repository-url>
 cd dataspark/backend
 python -m app.main
 ```
-
-Visit http://localhost:8000/docs and start preprocessing! ✨
